@@ -1,0 +1,6 @@
+{
+  "versionCode": 39,
+  "versionName": "1.4.1",
+  "apkUrl": "https://minin534.github.io/modhub-catalog/MODHub-1.4.1-debug.apk",
+  "notes": "1. 更新下载支持多源回退\n2. 显示下载速度与进度\n3. 失败自动换源，不再长时间卡住"
+}
