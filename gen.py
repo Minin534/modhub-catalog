@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """扫描仓库里的附加包，生成 catalog.json 和 icons/。由 GitHub Actions 自动调用。"""
-import io, json, os, re, zipfile
+import hashlib, io, json, os, re, urllib.parse, zipfile
 
 EXTS = (".mcaddon", ".mcpack", ".mcworld")
 COLORS = ["#7E57C2", "#26A69A", "#8D6E63", "#EF5350", "#FFA726", "#42A5F5", "#AB47BC", "#66BB6A"]
@@ -13,7 +13,17 @@ def clean(t):
 
 def slug(n):
     s = re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")
-    return s[:40] or "pack"
+    if len(s) < 3:                      # 纯中文名会变成空，用哈希兜底
+        s = "pack-" + hashlib.md5(n.encode("utf-8")).hexdigest()[:8]
+    return s[:40]
+
+
+def pick_name(header_name, filename):
+    """manifest 里写 pack.name 这种本地化 key 时，退回文件名。"""
+    name = clean(header_name)
+    if not name or "pack.name" in name or name.lower() == "pack.name":
+        name = os.path.splitext(os.path.basename(filename))[0]
+    return name
 
 
 def read_manifest(raw, depth=0):
@@ -68,7 +78,7 @@ def main():
                     return ".".join(str(x) for x in v[:3])
                 return str(v) if v else default
 
-            name = clean(header.get("name")) or os.path.splitext(fn)[0]
+            name = pick_name(header.get("name"), fn)
             ov = overrides.get(fn, {})
             pid = ov.get("id") or slug(name)
             while pid in used:
@@ -99,7 +109,7 @@ def main():
                 "minEngineVersion": ver("min_engine_version", "1.21.0"),
                 "version": ver("version", "1.0.0"),
                 "changelog": "",
-                "downloadUrl": (base + "/" + rel) if base else rel,
+                "downloadUrl": (base + "/" + urllib.parse.quote(rel)) if base else urllib.parse.quote(rel),
                 "iconUrl": icon_url,
                 "demo": False,
                 "experimental": "script" in modules,
