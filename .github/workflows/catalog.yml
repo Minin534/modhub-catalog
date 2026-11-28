@@ -7,6 +7,7 @@ on:
       - "**.mcpack"
       - "**.mcworld"
       - "overrides.json"
+      - "gen.py"
   workflow_dispatch:
 
 permissions:
@@ -18,90 +19,19 @@ jobs:
     steps:
       - uses: actions/checkout@v4
 
-      - name: 扫描包并生成目录
+      - name: 生成目录
         env:
           BASE_URL: https://${{ github.repository_owner }}.github.io/${{ github.event.repository.name }}
+        run: python3 gen.py
+
+      - name: 提交
         run: |
-          python3 - <<'PY'
-          import io, json, os, re, zipfile
-
-          EXTS = (".mcaddon", ".mcpack", ".mcworld")
-          COLORS = ["#7E57C2","#26A69A","#8D6E63","#EF5350","#FFA726","#42A5F5","#AB47BC","#66BB6A"]
-          base = os.environ.get("BASE_URL","").rstrip("/")
-
-          def clean(t): return re.sub(r"§.", "", t or "").strip()
-          def slug(n):
-              s = re.sub(r"[^a-z0-9]+","-", n.lower()).strip("-")
-              return s[:40] or "pack"
-
-          def read_manifest(raw, depth=0):
-              try: z = zipfile.ZipFile(io.BytesIO(raw))
-              except Exception: return None, None
-              names = z.namelist()
-              m = next((n for n in names if n.endswith("manifest.json")), None)
-              i = next((n for n in names if n.lower().endswith("pack_icon.png")), None)
-              if m:
-                  try: return json.loads(z.read(m).decode("utf-8-sig")), (z.read(i) if i else None)
-                  except Exception: return None, None
-              if depth < 2:
-                  n2 = next((n for n in names if n.lower().endswith(".mcpack")), None)
-                  if n2: return read_manifest(z.read(n2), depth+1)
-              return None, None
-
-          ov = json.load(open("overrides.json", encoding="utf-8")) if os.path.exists("overrides.json") else {}
-          os.makedirs("icons", exist_ok=True)
-          packs, used = [], set()
-
-          for dp, dns, fns in os.walk("."):
-              dns[:] = [d for d in dns if d not in (".git", "icons", "tools", ".github")]
-              for fn in sorted(fns):
-                  if not fn.lower().endswith(EXTS): continue
-                  path = os.path.join(dp, fn)
-                  rel = os.path.relpath(path, ".").replace(os.sep, "/")
-                  data = open(path,"rb").read()
-                  man, icon = read_manifest(data)
-                  if not man:
-                      print("skip", rel); continue
-                  h = man.get("header", {})
-                  mods = [x.get("type") for x in man.get("modules", [])]
-                  def ver(k, d):
-                      v = h.get(k)
-                      return ".".join(str(x) for x in v[:3]) if isinstance(v,list) and len(v)>=3 else (str(v) if v else d)
-                  name = clean(h.get("name")) or os.path.splitext(fn)[0]
-                  o = ov.get(fn, {})
-                  pid = o.get("id") or slug(name)
-                  while pid in used: pid += "-2"
-                  used.add(pid)
-                  icon_url = ""
-                  if icon:
-                      open(f"icons/{pid}.png","wb").write(icon)
-                      icon_url = f"./icons/{pid}.png"
-                  packs.append({
-                      "id": pid, "name": o.get("name") or name,
-                      "summary": o.get("summary") or clean(h.get("description"))[:60],
-                      "description": o.get("description") or clean(h.get("description")),
-                      "author": o.get("author") or "",
-                      "type": o.get("type") or ("RESOURCE" if "resources" in mods and "data" not in mods else "ADDON"),
-                      "color": o.get("color") or COLORS[len(packs) % len(COLORS)],
-                      "downloads": 0, "updatedAt": "", "sizeBytes": len(data),
-                      "minEngineVersion": ver("min_engine_version","1.21.0"),
-                      "version": ver("version","1.0.0"),
-                      "changelog": "", "downloadUrl": f"{base}/{rel}" if base else rel,
-                      "iconUrl": icon_url, "demo": False, "experimental": "script" in mods,
-                  })
-                  print("+", pid, name)
-
-          packs.sort(key=lambda p: p["name"])
-          json.dump({"version":2,"packs":packs}, open("catalog.json","w",encoding="utf-8"), ensure_ascii=False, indent=2)
-          print("packs:", len(packs))
-          PY
-
-      - name: 提交结果
-        run: |
-          git config user.name "catalog-bot"
-          git config user.email "actions@users.noreply.github.com"
-          git add catalog.json icons
-          if git diff --quiet; then echo "无变化"; else
+          git config user.name catalog-bot
+          git config user.email actions@users.noreply.github.com
+          git add -A
+          if git diff --quiet --cached; then
+            echo "目录无变化"
+          else
             git commit -m "自动更新目录"
             git push
           fi
