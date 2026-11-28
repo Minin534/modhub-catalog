@@ -2,25 +2,6 @@
   "version": 2,
   "packs": [
     {
-      "id": "pack-name",
-      "name": "pack.name",
-      "summary": "pack.description",
-      "description": "pack.description",
-      "author": "",
-      "type": "ADDON",
-      "color": "#26A69A",
-      "downloads": 0,
-      "updatedAt": "",
-      "sizeBytes": 4153536,
-      "minEngineVersion": "1.21.0",
-      "version": "1.11.0",
-      "changelog": "",
-      "downloadUrl": "https://Minin534.github.io/modhub-catalog/车万女仆_1.11.0_1.21.10x.mcaddon",
-      "iconUrl": "./icons/pack-name.png",
-      "demo": false,
-      "experimental": true
-    },
-    {
       "id": "java-v2-6-0",
       "name": "原汁原味 Java 战斗机制 V2.6.0 [资源包]",
       "summary": "将 Java 版战斗体验完整带入基岩版\n攻击冷却 | 横扫之刃 | 极致优化 | 高度还原",
@@ -38,6 +19,25 @@
       "iconUrl": "./icons/java-v2-6-0.png",
       "demo": false,
       "experimental": false
+    },
+    {
+      "id": "1-11-0-1-21-10x",
+      "name": "车万女仆_1.11.0_1.21.10x",
+      "summary": "pack.description",
+      "description": "pack.description",
+      "author": "",
+      "type": "ADDON",
+      "color": "#26A69A",
+      "downloads": 0,
+      "updatedAt": "",
+      "sizeBytes": 4153536,
+      "minEngineVersion": "1.21.0",
+      "version": "1.11.0",
+      "changelog": "",
+      "downloadUrl": "https://Minin534.github.io/modhub-catalog/%E8%BD%A6%E4%B8%87%E5%A5%B3%E4%BB%86_1.11.0_1.21.10x.mcaddon",
+      "iconUrl": "./icons/1-11-0-1-21-10x.png",
+      "demo": false,
+      "experimental": true
     }
   ]
 }
