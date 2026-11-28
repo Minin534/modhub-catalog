@@ -1,0 +1,116 @@
+#!/usr/bin/env python3
+"""扫描仓库里的附加包，生成 catalog.json 和 icons/。由 GitHub Actions 自动调用。"""
+import io, json, os, re, zipfile
+
+EXTS = (".mcaddon", ".mcpack", ".mcworld")
+COLORS = ["#7E57C2", "#26A69A", "#8D6E63", "#EF5350", "#FFA726", "#42A5F5", "#AB47BC", "#66BB6A"]
+base = os.environ.get("BASE_URL", "").rstrip("/")
+
+
+def clean(t):
+    return re.sub(r"§.", "", t or "").strip()
+
+
+def slug(n):
+    s = re.sub(r"[^a-z0-9]+", "-", n.lower()).strip("-")
+    return s[:40] or "pack"
+
+
+def read_manifest(raw, depth=0):
+    try:
+        z = zipfile.ZipFile(io.BytesIO(raw))
+    except Exception:
+        return None, None
+    names = z.namelist()
+    mani = next((n for n in names if n.endswith("manifest.json")), None)
+    icon = next((n for n in names if n.lower().endswith("pack_icon.png")), None)
+    if mani:
+        try:
+            return json.loads(z.read(mani).decode("utf-8-sig")), (z.read(icon) if icon else None)
+        except Exception:
+            return None, None
+    if depth < 2:
+        nested = next((n for n in names if n.lower().endswith(".mcpack")), None)
+        if nested:
+            return read_manifest(z.read(nested), depth + 1)
+    return None, None
+
+
+def main():
+    overrides = {}
+    if os.path.exists("overrides.json"):
+        with open("overrides.json", encoding="utf-8") as f:
+            overrides = json.load(f)
+
+    os.makedirs("icons", exist_ok=True)
+    packs, used = [], set()
+
+    for dirpath, dirnames, filenames in os.walk("."):
+        dirnames[:] = [d for d in dirnames if d not in (".git", "icons", "tools", ".github")]
+        for fn in sorted(filenames):
+            if not fn.lower().endswith(EXTS):
+                continue
+            path = os.path.join(dirpath, fn)
+            rel = os.path.relpath(path, ".").replace(os.sep, "/")
+            with open(path, "rb") as f:
+                data = f.read()
+            manifest, icon = read_manifest(data)
+            if not manifest:
+                print("跳过（无 manifest）：" + rel)
+                continue
+
+            header = manifest.get("header", {})
+            modules = [m.get("type") for m in manifest.get("modules", [])]
+
+            def ver(key, default):
+                v = header.get(key)
+                if isinstance(v, list) and len(v) >= 3:
+                    return ".".join(str(x) for x in v[:3])
+                return str(v) if v else default
+
+            name = clean(header.get("name")) or os.path.splitext(fn)[0]
+            ov = overrides.get(fn, {})
+            pid = ov.get("id") or slug(name)
+            while pid in used:
+                pid += "-2"
+            used.add(pid)
+
+            icon_url = ""
+            if icon:
+                with open(os.path.join("icons", pid + ".png"), "wb") as f:
+                    f.write(icon)
+                icon_url = "./icons/" + pid + ".png"
+
+            pack_type = ov.get("type") or (
+                "RESOURCE" if "resources" in modules and "data" not in modules else "ADDON"
+            )
+
+            packs.append({
+                "id": pid,
+                "name": ov.get("name") or name,
+                "summary": ov.get("summary") or clean(header.get("description"))[:60],
+                "description": ov.get("description") or clean(header.get("description")),
+                "author": ov.get("author") or "",
+                "type": pack_type,
+                "color": ov.get("color") or COLORS[len(packs) % len(COLORS)],
+                "downloads": 0,
+                "updatedAt": "",
+                "sizeBytes": len(data),
+                "minEngineVersion": ver("min_engine_version", "1.21.0"),
+                "version": ver("version", "1.0.0"),
+                "changelog": "",
+                "downloadUrl": (base + "/" + rel) if base else rel,
+                "iconUrl": icon_url,
+                "demo": False,
+                "experimental": "script" in modules,
+            })
+            print("+ " + pid + "  " + name)
+
+    packs.sort(key=lambda p: p["name"])
+    with open("catalog.json", "w", encoding="utf-8") as f:
+        json.dump({"version": 2, "packs": packs}, f, ensure_ascii=False, indent=2)
+    print("packs:", len(packs))
+
+
+if __name__ == "__main__":
+    main()
