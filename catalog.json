@@ -2,6 +2,25 @@
   "version": 2,
   "packs": [
     {
+      "id": "minecraft-dungeons-pack-bp-v1-0-3",
+      "name": "Minecraft Dungeons Pack [BP] v1.0.3",
+      "summary": "Turn on Holiday Creator Features in Experimental Gameplay!\nP",
+      "description": "Turn on Holiday Creator Features in Experimental Gameplay!\nPack made by ICEY 20206298.",
+      "author": "",
+      "type": "ADDON",
+      "color": "#FFA726",
+      "downloads": 0,
+      "updatedAt": "",
+      "sizeBytes": 14116902,
+      "minEngineVersion": "1.16.100",
+      "version": "1.0.3",
+      "changelog": "",
+      "downloadUrl": "https://Minin534.github.io/modhub-catalog/packs/%E6%88%91%E7%9A%84%E4%B8%96%E7%95%8C%E5%9C%B0%E4%B8%8B%E5%9F%8E%EF%BC%88%E8%B6%85%E8%BF%98%E5%8E%9F%EF%BC%89%281%29.mcaddon",
+      "iconUrl": "./icons/minecraft-dungeons-pack-bp-v1-0-3.png",
+      "demo": false,
+      "experimental": false
+    },
+    {
       "id": "the-pinnacle-expansion-pack-data",
       "name": "The Pinnacle Expansion Pack :: Data",
       "summary": "The Mountains of Minecraft get their well deserved revamp. A",
