@@ -1,0 +1,29 @@
+name: 校验目录
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: 校验 catalog.json 与 version.json
+        run: python3 validate_catalog.py
+
+      - name: 检查超大文件
+        run: |
+          big=$(find . -type f -size +95M -not -path './.git/*' || true)
+          if [ -n "$big" ]; then
+            echo "::error::存在超过 95MB 的文件："
+            echo "$big"
+            exit 1
+          fi
+          echo "文件大小检查通过"
