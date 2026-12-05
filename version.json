@@ -1,6 +1,6 @@
 {
-  "versionCode": 58,
-  "versionName": "1.12.2",
-  "apkUrl": "https://minin534.github.io/modhub-catalog/MODHub-1.12.2-debug.apk",
-  "notes": "修复了已知问题"
+  "versionCode": 64,
+  "versionName": "1.17.0",
+  "apkUrl": "https://minin534.github.io/modhub-catalog/MODHub-1.17.0-debug.apk",
+  "notes": "世界依赖检查/修复+冲突检测+ / Java 多目录+服务器包"
 }
