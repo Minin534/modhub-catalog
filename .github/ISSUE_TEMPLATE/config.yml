@@ -1,0 +1,8 @@
+blank_issues_enabled: false
+contact_links:
+  - name: 使用教程
+    url: https://github.com/Minin534/modhub-catalog/blob/main/docs/使用说明.md
+    about: 先看看常见用法和失败排查
+  - name: 目录规范
+    url: https://github.com/Minin534/modhub-catalog/blob/main/docs/目录规范.md
+    about: 收录标准、命名要求、字段说明
