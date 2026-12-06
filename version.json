@@ -1,6 +1,6 @@
 {
-  "versionCode": 87,
-  "versionName": "1.23.4",
-  "apkUrl": "https://minin534.github.io/modhub-catalog/MODHub-1.23.4-debug.apk",
-  "notes": "1. 存储与多用户诊断 / 2. 健康度页显示可用空间与占用 / 3. 诊断导出一并包含存储信息"
+  "versionCode": 88,
+  "versionName": "1.24.0",
+  "apkUrl": "https://minin534.github.io/modhub-catalog/MODHub-1.24.0-debug.apk",
+  "notes": "首页精选位支持远端 featured.json"
 }
