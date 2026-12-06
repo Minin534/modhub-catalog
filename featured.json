@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "updatedAt": "2026-12-06",
+  "note": "首页精选位，按 ids 顺序显示第一个为大卡片。改这个文件即可调整推荐，不需要改应用。",
+  "ids": [
+    "raiyons-java-combat",
+    "touhou-little-maid"
+  ]
+}
