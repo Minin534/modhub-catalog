@@ -1,6 +1,6 @@
 {
-  "versionCode": 72,
-  "versionName": "1.19.0",
-  "apkUrl": "https://minin534.github.io/modhub-catalog/MODHub-1.19.0-debug.apk",
-  "notes": "1.19.0: manifest lint+健康分+标准清单导出导入"
+  "versionCode": 73,
+  "versionName": "1.19.1",
+  "apkUrl": "https://minin534.github.io/modhub-catalog/MODHub-1.19.1-debug.apk",
+  "notes": "1.19.1：健康分完整版（八维度/四级等级/修复建议/ / 规则版本)"
 }
