@@ -40,6 +40,25 @@
       "experimental": false
     },
     {
+      "id": "timeless-and-classics-zero-v1-7-0",
+      "name": "Timeless and Classics Zero v1.7.0",
+      "summary": "Timeless and Classics Zero Resource Pack",
+      "description": "Timeless and Classics Zero Resource Pack",
+      "author": "",
+      "type": "RESOURCE",
+      "color": "#42A5F5",
+      "downloads": 0,
+      "updatedAt": "",
+      "sizeBytes": 69157873,
+      "minEngineVersion": "1.16.0",
+      "version": "1.7.0",
+      "changelog": "",
+      "downloadUrl": "https://github.com/Minin534/modhub-catalog/releases/download/packs/tacznes_ported.13.mcaddon.mcpack.mcpack",
+      "iconUrl": "./icons/timeless-and-classics-zero-v1-7-0.png",
+      "demo": false,
+      "experimental": false
+    },
+    {
       "id": "raiyons-java-combat",
       "name": "原汁原味 Java 战斗机制",
       "summary": "Java 版战斗体验重制：攻击冷却、横扫之刃、暴击音效与粒子。",
