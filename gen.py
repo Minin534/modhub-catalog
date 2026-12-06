@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """扫描仓库里的附加包，生成 catalog.json 和 icons/。由 GitHub Actions 自动调用。"""
-import hashlib, io, json, os, re, urllib.parse, zipfile
+import hashlib, io, json, os, re, urllib.error, urllib.parse, urllib.request, zipfile
 
 EXTS = (".mcaddon", ".mcpack", ".mcworld")
 COLORS = ["#7E57C2", "#26A69A", "#8D6E63", "#EF5350", "#FFA726", "#42A5F5", "#AB47BC", "#66BB6A"]
